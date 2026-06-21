@@ -22,8 +22,8 @@ See: .planning/PROJECT.md (updated 2026-06-21)
 
 Phase: 2 of 3 (Multi-Camera Scale & Ensemble Accuracy)
 Plan: 3 of 3 in current phase
-Status: Executed + real-env tested (pytest run by user: 32/38 → 2 bugs fixed; re-run expected 37 pass, 1 skip)
-Last activity: 2026-06-21 — Real-env pytest caught + fixed 2 bugs (config exports, ROI test); committed
+Status: Executed + VERIFIED in real env (pytest: 37 passed, 1 skipped, 0 failed)
+Last activity: 2026-06-21 — Phases 1–2 verified green in a real env after 2 bug fixes
 
 Progress: [███████░░░] 70%
 
@@ -63,7 +63,7 @@ None yet.
 
 ### Blockers/Concerns
 
-- **Phases 1–2 real-env tested.** User ran `pytest`: 32 passed / 5 failed / 1 skipped. Failures were 2 real bugs, now fixed: (a) `anpr.config` package didn't re-export `ControllerConfig`/`CameraConfig`/etc. (broke `controller.py` + `runner.py` imports); (b) ROI test expected exclusive dims but `cv2.boundingRect` is inclusive. Re-run `pytest` to confirm green (expected 37 pass, 1 skip). Still pending real env: ONNX detector+OCR models + plate fixtures (the 1 skipped `test_recognize_on_fixtures`), and `docker compose build`.
+- **Phases 1–2 VERIFIED in a real env.** `pytest` = 37 passed, 1 skipped, 0 failed (after fixing 2 bugs: missing `anpr.config` exports; ROI test off-by-one vs cv2 inclusive boundingRect). Still pending for full confidence: ONNX detector+OCR models + plate fixtures (un-skips `test_recognize_on_fixtures`), and `docker compose build` (Docker not yet run). Library versions in pyproject.toml installed cleanly but were author-pinned — re-confirm against any target lockfile.
 - Research subagents were sandbox-blocked (no web verification); all library versions in `.planning/research/STACK.md` are UNVERIFIED — pin against live PyPI during Phase 1 (01-01 Task 1).
 - Verify exact Russian/GOST plate grammar + Cyrillic/Latin homoglyph set during Phase 1 normalization work (01-03).
 
