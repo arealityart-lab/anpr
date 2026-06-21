@@ -1,0 +1,15 @@
+services:
+  anpr:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      ANPR_API_TOKEN: "${ANPR_API_TOKEN:-change-me}"
+      ANPR_DB_PATH: /data/anpr.db
+      ANPR_FRAME_DIR: /data/frames
+    volumes:
+      - anpr-data:/data
+    restart: unless-stopped
+
+volumes:
+  anpr-data:

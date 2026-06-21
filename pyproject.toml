@@ -1,0 +1,42 @@
+[project]
+name = "anpr-server"
+version = "0.1.0"
+description = "CPU-only ANPR access-control server for Russian license plates"
+requires-python = ">=3.11"
+# NOTE: versions below are pinned conservatively. STACK.md versions were UNVERIFIED;
+# re-pin against live PyPI when first building in a real environment (01-01 Task 1).
+dependencies = [
+    "fastapi==0.115.6",
+    "uvicorn[standard]==0.34.0",
+    "pydantic==2.10.4",
+    "pydantic-settings==2.7.1",
+    "sqlalchemy==2.0.36",
+    "alembic==1.14.0",
+    "httpx==0.28.1",
+    "numpy==2.2.1",
+    "opencv-python-headless==4.10.0.84",
+    "av==13.1.0",
+    "onnxruntime==1.20.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.3.4",
+    "ruff==0.8.6",
+    "black==24.10.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
