@@ -62,9 +62,9 @@ Plans:
 **Plans**: TBD (~2–3 plans)
 
 Plans:
-- [ ] 03-01: Time-based retention/cleanup with upload-safe ordering + scheduled idempotent external log upload
-- [ ] 03-02: Lite web console — configure cameras/controllers/token, view logs + frames
-- [ ] 03-03: ROI drawing on a camera frame in the UI
+- [x] 03-01: Time-based retention/cleanup with upload-safe ordering + scheduled idempotent external log upload
+- [x] 03-02: Lite web console — configure cameras/controllers/token, view logs + frames
+- [x] 03-03: ROI drawing on a camera frame in the UI
 
 ## Progress
 
@@ -75,4 +75,4 @@ Phases execute in numeric order: 1 → 2 → 3
 |-------|----------------|--------|-----------|
 | 1. Single-Camera Access Loop | 4/4 | Executed (unverified in sandbox) | 2026-06-21 |
 | 2. Multi-Camera Scale & Ensemble Accuracy | 3/3 | Executed (unverified in sandbox) | 2026-06-21 |
-| 3. Operations & Web Console | 0/3 | Not started | - |
+| 3. Operations & Web Console | 3/3 | Executed (unverified in sandbox) | 2026-06-21 |
