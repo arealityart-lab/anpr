@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Access-point controllers</h1>
+<table>
+  <tr><th>ID</th><th>URL</th><th></th></tr>
+  {% for c in controllers %}
+  <tr>
+    <td>{{ c.id }}</td>
+    <td>{{ c.url }}</td>
+    <td>
+      <form class="inline" method="post" action="/ui/controllers/{{ c.id }}/delete">
+        <button type="submit">delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>Add / update controller</h2>
+<form method="post" action="/ui/controllers">
+  <input name="id" placeholder="controller id" required>
+  <input name="url" placeholder="http://gate.local/open" required size="40">
+  <button type="submit">save</button>
+</form>
+{% endblock %}

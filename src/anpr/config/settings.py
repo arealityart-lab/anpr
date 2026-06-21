@@ -90,6 +90,7 @@ class Settings(BaseSettings):
     # --- Storage ---
     db_path: str = "/data/anpr.db"
     frame_dir: str = "/data/frames"
+    config_store_path: str = "/data/config.json"  # operator-editable config (web console)
 
     # --- Recognition ---
     accept_threshold: float = 0.80  # min confidence to treat a read as a confident match

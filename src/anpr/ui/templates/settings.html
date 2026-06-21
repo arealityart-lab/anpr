@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Settings</h1>
+<p><strong>API token (current):</strong> <code>{{ token }}</code></p>
+<form method="post" action="/ui/settings/rotate-token">
+  <button type="submit">Rotate token</button>
+</form>
+<p><small>Rotation persists to the config store and takes effect immediately for the API.</small></p>
+{% endblock %}

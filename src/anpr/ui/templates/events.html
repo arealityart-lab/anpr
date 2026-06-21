@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Recognition events</h1>
+<form method="get" action="/ui/events">
+  <input name="camera" value="{{ camera }}" placeholder="camera id">
+  <select name="decision">
+    <option value="">any decision</option>
+    {% for d in ["allow", "deny", "unknown"] %}
+    <option value="{{ d }}" {% if decision == d %}selected{% endif %}>{{ d }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">filter</button>
+</form>
+<table>
+  <tr><th>Time</th><th>Camera</th><th>Plate</th><th>Decision</th><th>Conf</th><th>Snapshot</th></tr>
+  {% for e in events %}
+  <tr>
+    <td>{{ e.ts }}</td>
+    <td>{{ e.camera_id }}</td>
+    <td>{{ e.plate }}</td>
+    <td class="{{ e.decision }}">{{ e.decision }}</td>
+    <td>{{ "%.2f"|format(e.confidence) }}</td>
+    <td>{% if e.has_snapshot %}<a href="/ui/snapshot/{{ e.id }}">view</a>{% else %}—{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

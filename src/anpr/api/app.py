@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from ..config import get_settings
 from ..persistence import FrameStore, init_engine, session_scope
@@ -12,6 +14,7 @@ from ..retention.cleanup import purge_expired
 from ..output.log_uploader import make_http_post_fn, upload_pending
 from ..scheduler import PeriodicScheduler
 from .routes import router
+from .ui_routes import ui_router
 
 
 def _build_scheduler() -> PeriodicScheduler:
@@ -57,4 +60,9 @@ def create_app(*, create_all: bool = True, run_scheduler: bool = True) -> FastAP
         return {"status": "ok"}
 
     app.include_router(router)
+
+    # Lite web console (UI-01..06) + its static assets.
+    static_dir = Path(__file__).resolve().parent.parent / "ui" / "static"
+    app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
+    app.include_router(ui_router)
     return app

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Cameras</h1>
+<table>
+  <tr><th>ID</th><th>RTSP URL</th><th>Direction</th><th>Debounce (s)</th><th>ROI</th><th></th></tr>
+  {% for c in cameras %}
+  <tr>
+    <td>{{ c.id }}</td>
+    <td>{{ c.rtsp_url }}</td>
+    <td>{{ c.direction or "" }}</td>
+    <td>{{ c.debounce_seconds }}</td>
+    <td>{{ c.roi|length }} pts — <a href="/ui/roi?camera={{ c.id }}">edit</a></td>
+    <td>
+      <form class="inline" method="post" action="/ui/cameras/{{ c.id }}/delete">
+        <button type="submit">delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>Add / update camera</h2>
+<form method="post" action="/ui/cameras">
+  <input name="id" placeholder="camera id" required>
+  <input name="rtsp_url" placeholder="rtsp://..." required size="40">
+  <input name="direction" placeholder="entry/exit">
+  <input name="debounce_seconds" type="number" step="0.5" value="5">
+  <button type="submit">save</button>
+</form>
+{% endblock %}

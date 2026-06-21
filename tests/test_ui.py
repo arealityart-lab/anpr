@@ -1,0 +1,63 @@
+"""Web console tests.
+
+ConfigStore is pure stdlib (runs in the sandbox). The route tests need
+fastapi + jinja2 and run in a real env.
+"""
+
+import os
+import tempfile
+
+
+# --- pure: ConfigStore ---
+def test_config_store_roundtrip():
+    from anpr.store import ConfigStore
+
+    path = os.path.join(tempfile.mkdtemp(), "config.json")
+    store = ConfigStore(path)
+    assert store.list_cameras() == []  # empty when file absent
+
+    store.upsert_camera({"id": "cam1", "rtsp_url": "rtsp://x", "roi": []})
+    store.upsert_camera({"id": "cam1", "rtsp_url": "rtsp://y", "roi": []})  # update, not dup
+    cams = store.list_cameras()
+    assert len(cams) == 1 and cams[0]["rtsp_url"] == "rtsp://y"
+
+    store.upsert_controller({"id": "g1", "url": "http://gate/open"})
+    assert len(store.list_controllers()) == 1
+
+    store.set_token("secret-123")
+    assert store.get_token() == "secret-123"
+
+    assert store.set_camera_roi("cam1", [[1, 2], [3, 4], [5, 6]]) is True
+    assert store.set_camera_roi("nope", [[1, 2]]) is False
+    assert store.list_cameras()[0]["roi"] == [[1, 2], [3, 4], [5, 6]]
+
+    store.remove_camera("cam1")
+    assert store.list_cameras() == []
+
+
+# --- real env (fastapi + jinja2) ---
+def _client():
+    from fastapi.testclient import TestClient
+    from anpr.api.app import create_app
+
+    return TestClient(create_app(create_all=True, run_scheduler=False))
+
+
+def test_console_base_renders(temp_db):
+    c = _client()
+    r = c.get("/ui/cameras")
+    assert r.status_code == 200 and "Cameras" in r.text
+
+
+def test_config_pages_persist(temp_db):
+    c = _client()
+    c.post("/ui/cameras", data={"id": "cam1", "rtsp_url": "rtsp://x", "debounce_seconds": "5"})
+    assert "cam1" in c.get("/ui/cameras").text
+    # bad controller URL rejected
+    assert c.post("/ui/controllers", data={"id": "g", "url": "ftp://nope"}).status_code in (400, 422)
+
+
+def test_snapshot_traversal_guarded(temp_db):
+    c = _client()
+    # unknown event -> 404 (no snapshot / no traversal)
+    assert c.get("/ui/snapshot/999999").status_code == 404
