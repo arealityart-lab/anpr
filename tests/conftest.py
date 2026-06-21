@@ -15,6 +15,7 @@ def temp_db(monkeypatch):
     monkeypatch.setenv("ANPR_DB_PATH", db_path)
     monkeypatch.setenv("ANPR_FRAME_DIR", frame_dir)
     monkeypatch.setenv("ANPR_API_TOKEN", "test-token")
+    monkeypatch.setenv("ANPR_CONFIG_STORE_PATH", os.path.join(tmp, "config.json"))
 
     # reset cached settings + engine
     from anpr.config import get_settings

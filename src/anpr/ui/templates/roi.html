@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Recognition zone — {{ camera }}</h1>
+<p>Click to add polygon points. Need at least 3. Then save.</p>
+<div>
+  <canvas id="roi" width="640" height="480" style="border:1px solid #999; max-width:100%"></canvas>
+</div>
+<button id="clear">Clear</button>
+<button id="undo">Undo</button>
+<button id="save">Save ROI</button>
+<span id="status"></span>
+<script>
+  window.ANPR_CAMERA = "{{ camera }}";
+  window.ANPR_ROI = {{ roi|tojson }};
+</script>
+<script src="/static/roi_draw.js"></script>
+{% endblock %}

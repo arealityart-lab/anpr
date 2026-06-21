@@ -61,3 +61,31 @@ def test_snapshot_traversal_guarded(temp_db):
     c = _client()
     # unknown event -> 404 (no snapshot / no traversal)
     assert c.get("/ui/snapshot/999999").status_code == 404
+
+
+# --- pure: ROI polygon validation ---
+def test_validate_polygon():
+    from anpr.capture.roi import validate_polygon
+
+    assert validate_polygon([[0, 0], [10, 0], [10, 10]]) is True
+    assert validate_polygon([[0, 0], [10, 0]]) is False          # <3 points
+    assert validate_polygon([[0, 0], [10, 0], [-1, 10]]) is False  # negative coord
+    assert validate_polygon([[0, 0], [10, 0], [5, 10]], max_w=8, max_h=20) is False  # x>max_w
+    assert validate_polygon("nope") is False
+
+
+# --- real env: ROI save round-trip ---
+def test_save_roi_route(temp_db):
+    from anpr.config import get_settings
+    from anpr.store import ConfigStore
+
+    ConfigStore(get_settings().config_store_path).upsert_camera(
+        {"id": "cam1", "rtsp_url": "rtsp://x", "roi": []}
+    )
+    c = _client()
+    ok = c.post("/ui/roi/cam1", json={"points": [[1, 1], [20, 1], [20, 20]]})
+    assert ok.status_code == 200 and ok.json()["saved"] is True
+    # persisted shape is the (x,y) list crop() expects
+    assert ConfigStore(get_settings().config_store_path).list_cameras()[0]["roi"] == [[1, 1], [20, 1], [20, 20]]
+    assert c.post("/ui/roi/cam1", json={"points": [[1, 1]]}).status_code == 400  # <3
+    assert c.post("/ui/roi/none", json={"points": [[1, 1], [2, 2], [3, 3]]}).status_code == 404

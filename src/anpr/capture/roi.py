@@ -11,6 +11,25 @@ from __future__ import annotations
 from typing import Any, Sequence
 
 
+def validate_polygon(points: Any, *, max_w: int | None = None, max_h: int | None = None) -> bool:
+    """True if `points` is a valid ROI polygon: >=3 vertices, each an (x, y) pair
+    of non-negative ints within the frame bounds (when provided). Used by the UI
+    ROI-save endpoint; the saved shape is exactly what crop() consumes."""
+    if not isinstance(points, (list, tuple)) or len(points) < 3:
+        return False
+    for p in points:
+        if not isinstance(p, (list, tuple)) or len(p) != 2:
+            return False
+        x, y = p
+        if not isinstance(x, int) or not isinstance(y, int) or x < 0 or y < 0:
+            return False
+        if max_w is not None and x > max_w:
+            return False
+        if max_h is not None and y > max_h:
+            return False
+    return True
+
+
 def crop(frame: Any, roi: Sequence[tuple[int, int]] | None):
     """Return the ROI region of `frame`. If `roi` is empty/None, return the
     frame unchanged. `frame` is a BGR ndarray; `roi` is a list of (x, y) points.

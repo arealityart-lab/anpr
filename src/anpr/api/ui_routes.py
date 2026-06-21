@@ -16,6 +16,7 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 
+from ..capture import validate_polygon
 from ..config import get_settings
 from ..output.controller import url_allowed
 from ..persistence import AccessEvent, FrameStore, session_scope
@@ -136,3 +137,53 @@ def snapshot(event_id: int) -> FileResponse:
     if os.path.commonpath([abs_path, root]) != root or not os.path.exists(abs_path):
         raise HTTPException(status_code=404, detail="Snapshot not found")
     return FileResponse(abs_path, media_type="image/jpeg")
+
+
+# --- ROI drawing (UI-06) ---
+
+@ui_router.get("/ui/roi", response_class=HTMLResponse)
+def roi_page(request: Request, camera: str) -> HTMLResponse:
+    cams = {c["id"]: c for c in _store().list_cameras()}
+    if camera not in cams:
+        raise HTTPException(status_code=404, detail="Unknown camera")
+    return templates.TemplateResponse(
+        "roi.html", {"request": request, "camera": camera, "roi": cams[camera].get("roi", [])}
+    )
+
+
+@ui_router.get("/ui/frame/{camera_id}")
+def grab_frame(camera_id: str) -> FileResponse:
+    """Background frame for ROI drawing: the most recent snapshot for the camera.
+    (A live-capture grab needs the running supervisor — deferred; see PROJECT.md.)"""
+    settings = get_settings()
+    store = FrameStore(settings.frame_dir)
+    with session_scope() as session:
+        ev = session.execute(
+            select(AccessEvent)
+            .where(AccessEvent.camera_id == camera_id, AccessEvent.snapshot_path.is_not(None))
+            .order_by(AccessEvent.ts.desc())
+            .limit(1)
+        ).scalar_one_or_none()
+        rel = ev.snapshot_path if ev else None
+    if not rel:
+        raise HTTPException(status_code=404, detail="No frame available for camera")
+    abs_path = os.path.realpath(store.abs_path(rel))
+    root = os.path.realpath(settings.frame_dir)
+    if os.path.commonpath([abs_path, root]) != root or not os.path.exists(abs_path):
+        raise HTTPException(status_code=404, detail="Frame not found")
+    return FileResponse(abs_path, media_type="image/jpeg")
+
+
+@ui_router.post("/ui/roi/{camera_id}")
+async def save_roi(camera_id: str, request: Request) -> dict:
+    body = await request.json()
+    raw = body.get("points")
+    try:
+        points = [[int(p[0]), int(p[1])] for p in raw] if isinstance(raw, (list, tuple)) else None
+    except (TypeError, ValueError, IndexError):
+        points = None
+    if points is None or not validate_polygon(points):
+        raise HTTPException(status_code=400, detail="Invalid polygon (need >=3 in-bounds points)")
+    if not _store().set_camera_roi(camera_id, points):
+        raise HTTPException(status_code=404, detail="Unknown camera")
+    return {"saved": True, "points": points}
