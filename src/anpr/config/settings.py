@@ -6,11 +6,18 @@ thresholds, and retention are configured without code changes.
 
 from __future__ import annotations
 
+import os
+from enum import Enum
 from functools import lru_cache
 from typing import Optional
 
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _default_workers() -> int:
+    """Shared recognition pool size: ~(cores-1), at least 1 (ARCHITECTURE.md)."""
+    return max(1, (os.cpu_count() or 2) - 1)
 
 
 class CameraConfig(BaseModel):
@@ -36,6 +43,37 @@ class ControllerConfig(BaseModel):
     max_retries: int = 2
 
 
+class CombinationStrategy(str, Enum):
+    """How multiple recognizer outputs are merged into one (RECOG-03)."""
+
+    confidence_weighted_voting = "confidence_weighted_voting"
+    highest_confidence = "highest_confidence"
+    unanimous = "unanimous"
+    majority = "majority"
+
+
+class EnsembleConfig(BaseModel):
+    """Configurable 1..N model ensemble (RECOG-02/03)."""
+
+    # ONNX OCR model paths; one entry = single-model (Phase 1 parity), N = ensemble.
+    model_paths: list[str] = Field(default_factory=list)
+    strategy: CombinationStrategy = CombinationStrategy.highest_confidence
+
+
+class ExposureConfig(BaseModel):
+    """Dynamic exposure control for headlight overexposure (INGEST-04)."""
+
+    enabled: bool = False
+    # target mean luminance (0-255) for the recognition ROI
+    target_brightness: float = 110.0
+    # dead-band around target where no change is made (anti-oscillation)
+    hysteresis: float = 15.0
+    # max exposure change per adjustment step (rate-limit, anti-oscillation)
+    max_step: float = 0.1
+    # how often (frames) to sample/adjust, to stay off the decode hot path
+    adjust_every_n_frames: int = 15
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="ANPR_",
@@ -58,6 +96,17 @@ class Settings(BaseSettings):
     detector_model_path: Optional[str] = None  # ONNX plate detector (set in real env)
     ocr_model_path: Optional[str] = None  # ONNX OCR recognizer (set in real env)
     onnx_intra_op_threads: int = 1  # pin to 1; parallelism comes from worker count (Phase 2)
+
+    # --- Concurrency (Phase 2 / INGEST-01) ---
+    recognition_workers: int = Field(default_factory=_default_workers)
+    queue_maxsize: int = 2  # bounded, drop-oldest per camera
+    max_cameras: int = 4
+
+    # --- Ensemble (Phase 2 / RECOG-02/03) ---
+    ensemble: EnsembleConfig = Field(default_factory=EnsembleConfig)
+
+    # --- Exposure (Phase 2 / INGEST-04) ---
+    exposure: ExposureConfig = Field(default_factory=ExposureConfig)
 
     # --- Retention ---
     retention_days: int = 30
