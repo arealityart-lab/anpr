@@ -91,12 +91,41 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| (populated during roadmap creation) | — | Pending |
+| DEPLOY-01 | Phase 1 | Pending |
+| DEPLOY-02 | Phase 1 | Pending |
+| EVENT-04 | Phase 1 | Pending |
+| API-01 | Phase 1 | Pending |
+| API-02 | Phase 1 | Pending |
+| API-03 | Phase 1 | Pending |
+| INGEST-02 | Phase 1 | Pending |
+| INGEST-03 | Phase 1 | Pending |
+| INGEST-05 | Phase 1 | Pending |
+| RECOG-01 | Phase 1 | Pending |
+| RECOG-04 | Phase 1 | Pending |
+| RECOG-05 | Phase 1 | Pending |
+| ACCESS-01 | Phase 1 | Pending |
+| ACCESS-02 | Phase 1 | Pending |
+| ACCESS-03 | Phase 1 | Pending |
+| ACCESS-04 | Phase 1 | Pending |
+| EVENT-01 | Phase 1 | Pending |
+| EVENT-02 | Phase 1 | Pending |
+| INGEST-01 | Phase 2 | Pending |
+| INGEST-04 | Phase 2 | Pending |
+| RECOG-02 | Phase 2 | Pending |
+| RECOG-03 | Phase 2 | Pending |
+| EVENT-03 | Phase 3 | Pending |
+| INTEG-01 | Phase 3 | Pending |
+| UI-01 | Phase 3 | Pending |
+| UI-02 | Phase 3 | Pending |
+| UI-03 | Phase 3 | Pending |
+| UI-04 | Phase 3 | Pending |
+| UI-05 | Phase 3 | Pending |
+| UI-06 | Phase 3 | Pending |
 
 **Coverage:**
-- v1 requirements: 28 total
-- Mapped to phases: 0 (pending roadmap)
-- Unmapped: 28 ⚠️
+- v1 requirements: 30 total
+- Mapped to phases: 30
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-06-21*
