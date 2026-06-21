@@ -67,3 +67,33 @@ class Recognizer:
             valid_grammar=valid,
             accepted=accepted,
         )
+
+
+def build_recognizer(settings):
+    """Return the configured recognizer: a single Recognizer when 0–1 OCR models
+    are configured (Phase 1 parity), or an EnsembleRecognizer for N>1. The
+    worker pool / decision engine consume either via the shared recognize()
+    interface — no caller change needed (RECOG-02/03).
+    """
+    paths = list(settings.ensemble.model_paths) if settings.ensemble.model_paths else []
+    if not paths and settings.ocr_model_path:
+        paths = [settings.ocr_model_path]
+
+    if len(paths) <= 1:
+        return Recognizer.from_settings(settings)
+
+    # Ensemble: shared detector, one OCR member per configured model path.
+    detector = PlateDetector(
+        settings.detector_model_path, intra_op_threads=settings.onnx_intra_op_threads
+    )
+    members = [
+        Recognizer(
+            detector,
+            PlateOcr(p, intra_op_threads=settings.onnx_intra_op_threads),
+            accept_threshold=settings.accept_threshold,
+        )
+        for p in paths
+    ]
+    from .ensemble import EnsembleRecognizer  # lazy: avoid import cycle
+
+    return EnsembleRecognizer(members, settings.ensemble.strategy, settings.accept_threshold)
