@@ -93,8 +93,14 @@ class Settings(BaseSettings):
 
     # --- Recognition ---
     accept_threshold: float = 0.80  # min confidence to treat a read as a confident match
-    detector_model_path: Optional[str] = None  # ONNX plate detector (set in real env)
-    ocr_model_path: Optional[str] = None  # ONNX OCR recognizer (set in real env)
+    # ONNX model selection (open-image-models detector + fast-plate-ocr OCR). These
+    # are hub model names auto-downloaded on first use; the *_path overrides below
+    # point at a local ONNX file instead. The v2 "global" OCR model covers Russian
+    # plates (Global License Plate Dataset). See PROJECT.md Key Decisions.
+    detector_model: str = "yolo-v9-t-384-license-plate-end2end"
+    ocr_model: str = "cct-xs-v2-global-model"
+    detector_model_path: Optional[str] = None  # local ONNX override (optional)
+    ocr_model_path: Optional[str] = None        # local ONNX override (optional)
     onnx_intra_op_threads: int = 1  # pin to 1; parallelism comes from worker count (Phase 2)
 
     # --- Concurrency (Phase 2 / INGEST-01) ---

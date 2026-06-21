@@ -40,12 +40,11 @@ class Recognizer:
 
     @classmethod
     def from_settings(cls, settings) -> "Recognizer":
-        det = PlateDetector(
-            settings.detector_model_path, intra_op_threads=settings.onnx_intra_op_threads
-        )
-        ocr = PlateOcr(
-            settings.ocr_model_path, intra_op_threads=settings.onnx_intra_op_threads
-        )
+        # local ONNX path overrides the hub model name when set
+        det_model = settings.detector_model_path or settings.detector_model
+        ocr_model = settings.ocr_model_path or settings.ocr_model
+        det = PlateDetector(det_model, intra_op_threads=settings.onnx_intra_op_threads)
+        ocr = PlateOcr(ocr_model, intra_op_threads=settings.onnx_intra_op_threads)
         return cls(det, ocr, accept_threshold=settings.accept_threshold)
 
     def recognize(self, frame: Any) -> Optional[RecognitionResult]:
@@ -75,24 +74,22 @@ def build_recognizer(settings):
     worker pool / decision engine consume either via the shared recognize()
     interface — no caller change needed (RECOG-02/03).
     """
-    paths = list(settings.ensemble.model_paths) if settings.ensemble.model_paths else []
-    if not paths and settings.ocr_model_path:
-        paths = [settings.ocr_model_path]
-
-    if len(paths) <= 1:
+    # ensemble.model_paths entries are OCR model names (e.g. cct-xs-v2-global-model)
+    # or local ONNX paths. 0–1 => single recognizer (Phase 1 parity).
+    ocr_models = list(settings.ensemble.model_paths) if settings.ensemble.model_paths else []
+    if len(ocr_models) <= 1:
         return Recognizer.from_settings(settings)
 
-    # Ensemble: shared detector, one OCR member per configured model path.
-    detector = PlateDetector(
-        settings.detector_model_path, intra_op_threads=settings.onnx_intra_op_threads
-    )
+    # Ensemble: shared detector, one OCR member per configured model.
+    det_model = settings.detector_model_path or settings.detector_model
+    detector = PlateDetector(det_model, intra_op_threads=settings.onnx_intra_op_threads)
     members = [
         Recognizer(
             detector,
-            PlateOcr(p, intra_op_threads=settings.onnx_intra_op_threads),
+            PlateOcr(m, intra_op_threads=settings.onnx_intra_op_threads),
             accept_threshold=settings.accept_threshold,
         )
-        for p in paths
+        for m in ocr_models
     ]
     from .ensemble import EnsembleRecognizer  # lazy: avoid import cycle
 

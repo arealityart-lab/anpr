@@ -27,8 +27,10 @@ def test_normalize_shared_with_api():
     assert is_valid_ru_plate("A123BC77")
 
 
-@pytest.mark.skip(reason="requires onnxruntime + model fixtures (real env)")
+@pytest.mark.skip(reason="downloads fast-alpr models + needs plate fixtures (real env)")
 def test_recognize_on_fixtures():
-    # Place RU plate images under tests/fixtures/plates/ and assert recognize()
-    # returns the expected normalized strings with confidence in [0,1].
+    # In a real env: Recognizer.from_settings(get_settings()) builds the
+    # open-image-models detector + fast-plate-ocr OCR (auto-downloaded). Place RU
+    # plate images under tests/fixtures/plates/ named by their normalized plate
+    # and assert recognize(frame).normalized_plate matches with confidence in [0,1].
     ...

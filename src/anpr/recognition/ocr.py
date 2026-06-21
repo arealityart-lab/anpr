@@ -1,19 +1,21 @@
-"""ONNX plate OCR recognizer (CPU).
+"""Plate OCR via fast-plate-ocr (CCT ONNX, CPU).
 
-Reads a cropped plate image and returns the decoded string plus an aggregate
-confidence. Threads pinned to 1 (see detector.py rationale). The model artifact
-is provided via Settings.ocr_model_path.
+Wraps `fast_plate_ocr.LicensePlateRecognizer` behind our OcrResult interface.
+The v2 "global" models are trained on the Global License Plate Dataset, which
+includes Russian plates; Russian plates use only Latin-lookalike letters, so the
+model emits Latin output that our normalize() already treats as canonical.
 
-If the chosen OCR model exposes per-character confidence, `recognize` returns it
-so the ensemble in Phase 2 can do confidence-weighted voting; otherwise it
-returns a single aggregate score and the ensemble falls back to
-highest_confidence / unanimous (ARCHITECTURE.md).
+Model is selected by hub name (e.g. "cct-xs-v2-global-model") or a local ONNX
+path. Per-character confidences (when returned) feed the Phase 2 ensemble's
+confidence-weighted voting. Decision: see PROJECT.md Key Decisions / STACK.md.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
+
+DEFAULT_OCR_MODEL = "cct-xs-v2-global-model"
 
 
 @dataclass
@@ -24,61 +26,28 @@ class OcrResult:
 
 
 class PlateOcr:
-    def __init__(self, model_path: str, *, intra_op_threads: int = 1) -> None:
-        if not model_path:
-            raise ValueError("ocr_model_path is not configured")
-        import onnxruntime as ort  # lazy
+    def __init__(self, model: str = DEFAULT_OCR_MODEL, *, intra_op_threads: int = 1) -> None:
+        from fast_plate_ocr import LicensePlateRecognizer  # lazy
 
-        opts = ort.SessionOptions()
-        opts.intra_op_num_threads = intra_op_threads
-        opts.inter_op_num_threads = 1
-        self.session = ort.InferenceSession(
-            model_path, sess_options=opts, providers=["CPUExecutionProvider"]
-        )
-        self._input_name = self.session.get_inputs()[0].name
+        self._impl = LicensePlateRecognizer(model)
 
     def recognize(self, plate_crop: Any) -> OcrResult:
-        import numpy as np  # lazy
+        # return_confidence=True -> (plates, per-char-confidence array)
+        res = self._impl.run(plate_crop, return_confidence=True)
+        return self._parse(res)
 
-        blob = self._preprocess(plate_crop)
-        logits = self.session.run(None, {self._input_name: blob})[0]
-        return self._decode(np.array(logits), np)
-
-    def _preprocess(self, crop: Any):
-        import cv2  # lazy
+    @staticmethod
+    def _parse(res: Any) -> OcrResult:
         import numpy as np
 
-        img = cv2.resize(crop, (128, 32))  # typical plate-OCR input
-        img = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype("float32") / 255.0
-        return img[None, None, ...]  # N,C,H,W
-
-    def _decode(self, logits: Any, np) -> OcrResult:
-        """CTC-style greedy decode: argmax per timestep, collapse repeats/blanks.
-
-        `_ALPHABET[0]` is the CTC blank. Adapt the alphabet + blank index to the
-        chosen model in a real environment.
-        """
-        probs = _softmax(logits, np)  # [T, C]
-        idx = probs.argmax(axis=-1)
-        conf_per_t = probs.max(axis=-1)
-        chars: list[str] = []
-        char_confs: list[float] = []
-        prev = -1
-        for t, c in enumerate(idx):
-            if c != prev and c != 0:  # skip blanks + repeats
-                chars.append(_ALPHABET[c] if c < len(_ALPHABET) else "")
-                char_confs.append(float(conf_per_t[t]))
-            prev = c
-        text = "".join(chars)
-        agg = float(np.mean(char_confs)) if char_confs else 0.0
-        return OcrResult(text=text, confidence=agg, char_confidences=char_confs)
-
-
-# blank + digits + the 12 Russian plate letters (Latin canonical form)
-_ALPHABET = ["", *"0123456789", *"ABEKMHOPCTYX"]
-
-
-def _softmax(x: Any, np):
-    x = x.reshape(-1, x.shape[-1])
-    e = np.exp(x - x.max(axis=-1, keepdims=True))
-    return e / e.sum(axis=-1, keepdims=True)
+        if isinstance(res, tuple) and len(res) == 2:
+            plates, probs = res
+            text = plates[0] if isinstance(plates, (list, tuple)) and plates else str(plates)
+            arr = np.asarray(probs, dtype="float32")
+            row = arr[0] if arr.ndim > 1 else arr
+            char_confs = [float(x) for x in row.ravel().tolist()]
+            confidence = float(np.mean(char_confs)) if char_confs else 0.0
+            return OcrResult(text=str(text), confidence=confidence, char_confidences=char_confs)
+        # confidence not returned
+        text = res[0] if isinstance(res, (list, tuple)) and res else str(res)
+        return OcrResult(text=str(text), confidence=0.0)
