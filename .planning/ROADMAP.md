@@ -44,8 +44,9 @@ Plans:
 **Plans**: TBD (~2 plans)
 
 Plans:
-- [ ] 02-01: Multi-camera concurrency model (process-per-camera, shared worker pool, bounded queues, thread pinning, motion gating)
-- [ ] 02-02: Configurable ensemble + combination strategy and dynamic exposure control
+- [ ] 02-01: Multi-camera concurrency model (process-per-camera, shared worker pool, bounded drop-oldest queues, thread pinning) + Phase-2 config
+- [ ] 02-02: Configurable multi-model ensemble + selectable combination strategy
+- [ ] 02-03: Dynamic exposure control (ONVIF + software tonemap fallback, hysteresis/rate-limit)
 
 ### Phase 3: Operations & Web Console
 **Goal**: Make the server operable and survivable on a portable box — time-based retention with upload-safe purging, scheduled idempotent log upload to an external server, and a lite web console to configure cameras/controllers/token, view recognition logs and saved frames, and draw the recognition zone on a frame.
@@ -73,5 +74,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Single-Camera Access Loop | 4/4 | Executed (unverified in sandbox) | 2026-06-21 |
-| 2. Multi-Camera Scale & Ensemble Accuracy | 0/2 | Not started | - |
+| 2. Multi-Camera Scale & Ensemble Accuracy | 0/3 | Planned | - |
 | 3. Operations & Web Console | 0/3 | Not started | - |
