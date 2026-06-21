@@ -16,13 +16,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-21)
 
 **Core value:** Accurately recognize Russian license plates from live camera streams on commodity CPU hardware and reliably grant/deny access in real time.
-**Current focus:** Phase 3 — Operations & Web Console (next to plan)
+**Current focus:** Phase 3 — Operations & Web Console (planned, final phase)
 
 ## Current Position
 
-Phase: 2 of 3 (Multi-Camera Scale & Ensemble Accuracy)
-Plan: 3 of 3 in current phase
-Status: Executed + VERIFIED in real env (pytest: 37 passed, 1 skipped, 0 failed)
+Phase: 3 of 3 (Operations & Web Console) — FINAL phase
+Plan: 0 of 3 in current phase
+Status: Planned — ready to execute (Phases 1–2 verified; recognition models wired)
 Last activity: 2026-06-21 — Selected + wired ONNX models (fast-alpr: open-image-models + fast-plate-ocr); recorded decision
 
 Progress: [███████░░░] 70%
