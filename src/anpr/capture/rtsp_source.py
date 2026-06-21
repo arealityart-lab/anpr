@@ -32,7 +32,11 @@ class RtspSource:
     backoff_initial: float = 1.0
     backoff_max: float = 30.0
     open_timeout: float = 5.0            # PyAV open/read timeout (microseconds set below)
+    # Optional dynamic exposure (INGEST-04). None => Phase 1 behavior (no exposure calls).
+    exposure_manager: Any = None
+    exposure_sample_every: int = 15      # sample/adjust every N frames, off the hot path
 
+    _frame_count: int = field(default=0, init=False, repr=False)
     _latest: Any = field(default=None, init=False, repr=False)
     _lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False)
     _stop: threading.Event = field(default_factory=threading.Event, init=False, repr=False)
@@ -96,6 +100,7 @@ class RtspSource:
             if self._stop.is_set():
                 return
             img = frame.to_ndarray(format="bgr24")
+            img = self._maybe_adjust_exposure(img)
             with self._lock:
                 self._latest = img
             self.health.last_frame_ts = time.monotonic()
@@ -104,3 +109,19 @@ class RtspSource:
             # also breaks if we somehow keep looping without fresh frames.
             if self.is_stalled():
                 return
+
+    def _maybe_adjust_exposure(self, img: Any) -> Any:
+        """Sample ROI brightness every N frames and correct exposure. No-op when
+        no exposure_manager is configured (Phase 1 behavior). Best-effort: any
+        error is swallowed so the decode loop never stalls."""
+        if self.exposure_manager is None:
+            return img
+        self._frame_count += 1
+        if self._frame_count % max(1, self.exposure_sample_every) != 0:
+            return img
+        try:
+            from .exposure import mean_luminance
+
+            return self.exposure_manager.correct(img, mean_luminance(img))
+        except Exception:
+            return img
