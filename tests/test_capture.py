@@ -20,7 +20,8 @@ def test_roi_rect_restricts_region():
 
     frame = np.ones((100, 100, 3), dtype="uint8")
     out = crop(frame, [(10, 10), (40, 50)])  # two-point rect
-    assert out.shape[0] == 40 and out.shape[1] == 30
+    # cv2.boundingRect is inclusive: x 10..40 -> 31 wide, y 10..50 -> 41 tall
+    assert out.shape[0] == 41 and out.shape[1] == 31
 
 
 def test_preprocess_resizes_to_target():
