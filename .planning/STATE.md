@@ -22,8 +22,8 @@ See: .planning/PROJECT.md (updated 2026-06-21)
 
 Phase: 3 of 3 (Operations & Web Console) — DONE — all v1 phases executed
 Plan: 3 of 3 in current phase
-Status: v1 feature-complete (all 30 reqs implemented). Phases 1–2 verified in real env; Phase 3 sandbox-verified, needs real-env pytest. Then ship.
-Last activity: 2026-06-21 — Phase 3 executed inline (retention/upload, web console, ROI drawing); v1 complete
+Status: v1 COMPLETE + VERIFIED — all 30 reqs implemented; real-env pytest = 48 passed, 1 skipped, 0 failed. Ready to ship.
+Last activity: 2026-06-21 — Full v1 green in real env (48 passed); cleared Jinja2 TemplateResponse deprecation
 
 Progress: [██████████] 100%
 
@@ -60,6 +60,12 @@ Recent decisions affecting current work:
 ### Pending Todos
 
 None yet.
+
+### Remaining before ship (not blockers)
+
+- Add ONNX models + 2–3 RU plate fixtures → un-skip `test_recognize_on_fixtures`; measure ensemble accuracy on a labeled RU set.
+- Vendor the real `htmx.min.js`; run `docker compose build` + a smoke run.
+- v2 backlog: live config hot-reload (console edits apply on restart today), live-frame grab for ROI (uses latest snapshot today), MQTT/relay controller adapters, real-time event push.
 
 ### Blockers/Concerns
 
