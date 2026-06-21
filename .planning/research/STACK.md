@@ -6,6 +6,26 @@
 
 > ⚠️ **Tooling caveat:** Research subagents were sandbox-blocked (no WebSearch/WebFetch). All **version numbers below are UNVERIFIED** and must be pinned against live PyPI/GitHub during Phase 1. Library *choices* derive from established ANPR/CPU-inference practice (confidence MEDIUM); *versions* are LOW confidence.
 
+## Recognition Models — SELECTED (web research, 2026-06-21)
+
+Chosen after researching the current ONNX ANPR landscape for Russian plates on CPU.
+
+| Role | Model | Package | Notes |
+|------|-------|---------|-------|
+| Detector | `yolo-v9-t-384-license-plate-end2end` | `open-image-models` | YOLOv9-tiny ONNX; `-256` faster, `-512/-608` more accurate |
+| OCR | `cct-xs-v2-global-model` | `fast-plate-ocr` (v1.1.0) | CCT ONNX; `cct-s-v2` for accuracy. Returns confidence (`return_confidence=True`) |
+| Umbrella dep | `fast-alpr[onnx]` | pulls both + onnxruntime | `[onnx-openvino]` extra on Intel CPUs |
+
+**Why this for Russian plates:** the v2 "global" OCR model is trained on the Global License Plate Dataset, which includes ~500k Russian plates. Russian plates use only the 12 Latin-lookalike letters (А В Е К М Н О Р С Т У Х), so the model emits Latin output — exactly the canonical form `normalize()` produces. No separate Cyrillic model is required for the single-model path.
+
+**Ensemble members (Phase 2, RECOG-02) — add a Russia-specific model to vote against the global one:**
+- `nomeroff-net` (RIA, v4.0.0 Dec 2024) — RU/CIS-specific (YOLOv8 + RNN, "ru" ~99.9%); heavier/GPU-leaning, ONNX export unclear → benchmark/ensemble member, not the CPU primary.
+- `EtokonE/License_Plate_Recognition` — YOLOv5 + LPRNet, Russia-specific, lighter → candidate ONNX ensemble member.
+
+**Sources:** [fast-alpr](https://github.com/ankandrew/fast-alpr) · [fast-plate-ocr](https://github.com/ankandrew/fast-plate-ocr) · [open-image-models](https://github.com/ankandrew/open-image-models) · [Global License Plate Dataset (arXiv 2405.10949)](https://arxiv.org/html/2405.10949v1) · [nomeroff-net](https://github.com/ria-com/nomeroff-net) · [EtokonE RU LPR](https://github.com/EtokonE/License_Plate_Recognition)
+
+**Status:** wired in (recognizer wraps these behind `Recognizer.recognize()`); models auto-download on first use. Verify accuracy on a labeled RU set + un-skip `test_recognize_on_fixtures` in a real env.
+
 ## Recommended Stack
 
 ### Core Technologies

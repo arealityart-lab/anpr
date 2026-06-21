@@ -74,7 +74,8 @@ Accurately recognize Russian license plates from live camera streams on commodit
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Multi-model orchestrated ensemble, configurable (1 or many) | Higher recognition accuracy than a single model; flexible per deployment | — Pending |
-| Ensemble combination strategy deferred to research | Want best-practice ANPR approach, not a guess | — Pending |
+| Ensemble combination strategy deferred to research | Want best-practice ANPR approach, not a guess | ✓ Confidence-weighted voting (default) + grammar gate, implemented in Phase 2 |
+| Recognition models: open-image-models YOLOv9-t detector + fast-plate-ocr CCT-XS-v2 "global" OCR, via fast-alpr (ONNX, CPU) | Tiny + ONNX-native + maintained; global model trained on ~500k Russian plates and emits Latin matching normalize(); nomeroff-net / EtokonE LPRNet as RU-specific ensemble members | ✓ Selected & wired 2026-06-21 (verify accuracy on labeled RU set) |
 | Access-point controllers driven via HTTP webhook/REST only (v1) | Cleanest for portable/containerized deployments; avoids host hardware coupling | — Pending |
 | Scale target 1–4 cameras per server | Small per-site footprint; central rollup via log upload | — Pending |
 | Time-based retention, default 30 days (configurable) | Bounds disk use of logs/frames on portable boxes | — Pending |
