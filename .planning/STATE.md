@@ -23,7 +23,7 @@ See: .planning/PROJECT.md (updated 2026-06-21)
 Phase: 2 of 3 (Multi-Camera Scale & Ensemble Accuracy)
 Plan: 3 of 3 in current phase
 Status: Executed + VERIFIED in real env (pytest: 37 passed, 1 skipped, 0 failed)
-Last activity: 2026-06-21 — Phases 1–2 verified green in a real env after 2 bug fixes
+Last activity: 2026-06-21 — Selected + wired ONNX models (fast-alpr: open-image-models + fast-plate-ocr); recorded decision
 
 Progress: [███████░░░] 70%
 
@@ -63,7 +63,8 @@ None yet.
 
 ### Blockers/Concerns
 
-- **Phases 1–2 VERIFIED in a real env.** `pytest` = 37 passed, 1 skipped, 0 failed (after fixing 2 bugs: missing `anpr.config` exports; ROI test off-by-one vs cv2 inclusive boundingRect). Still pending for full confidence: ONNX detector+OCR models + plate fixtures (un-skips `test_recognize_on_fixtures`), and `docker compose build` (Docker not yet run). Library versions in pyproject.toml installed cleanly but were author-pinned — re-confirm against any target lockfile.
+- **Phases 1–2 VERIFIED in a real env.** `pytest` = 37 passed, 1 skipped, 0 failed (after fixing 2 bugs: missing `anpr.config` exports; ROI test off-by-one vs cv2 inclusive boundingRect).
+- **Recognition models chosen + wired (2026-06-21):** `fast-alpr[onnx]` = open-image-models `yolo-v9-t-384` detector + fast-plate-ocr `cct-xs-v2-global-model` OCR (global model covers RU plates, emits Latin matching normalize()). `detector.py`/`ocr.py` now wrap these (lazy-imported). Pending in real env: re-run `pytest` (no regression expected — model libs are lazy), then `pip install -e ".[dev]"` (now pulls fast-alpr), add 2-3 RU plate fixtures to un-skip `test_recognize_on_fixtures`, measure accuracy, and `docker compose build`. Re-pin `fast-alpr` exact version. Ensemble (Phase 2) can add nomeroff-net/EtokonE as a RU-specific member.
 - Research subagents were sandbox-blocked (no web verification); all library versions in `.planning/research/STACK.md` are UNVERIFIED — pin against live PyPI during Phase 1 (01-01 Task 1).
 - Verify exact Russian/GOST plate grammar + Cyrillic/Latin homoglyph set during Phase 1 normalization work (01-03).
 
