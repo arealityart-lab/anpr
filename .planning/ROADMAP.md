@@ -26,10 +26,10 @@ A vertical-MVP build. Phase 1 stands up the full single-camera access loop — r
 **Plans**: TBD (~3–4 plans)
 
 Plans:
-- [ ] 01-01: App skeleton, config, SQLite + models, token-authenticated API (upload list / export logs)
-- [ ] 01-02: Single-camera RTSP ingest with reconnect, ROI, and preprocessing
-- [ ] 01-03: Recognition core — detection + OCR + RU normalization + grammar gate + confidence/threshold
-- [ ] 01-04: Decision (list + validity + allow/deny/unknown + dedup), controller webhook, event logging + snapshots, containerization
+- [x] 01-01: App skeleton, config, SQLite + models, token-authenticated API (upload list / export logs)
+- [x] 01-02: Single-camera RTSP ingest with reconnect, ROI, and preprocessing
+- [x] 01-03: Recognition core — detection + OCR + RU normalization + grammar gate + confidence/threshold
+- [x] 01-04: Decision (list + validity + allow/deny/unknown + dedup), controller webhook, event logging + snapshots, containerization
 
 ### Phase 2: Multi-Camera Scale & Ensemble Accuracy
 **Goal**: Run 1–4 RTSP cameras concurrently within the per-read latency budget on CPU, and improve recognition accuracy with a configurable multi-model ensemble and dynamic exposure control for headlight overexposure.
@@ -72,6 +72,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Single-Camera Access Loop | 0/4 | Not started | - |
+| 1. Single-Camera Access Loop | 4/4 | Executed (unverified in sandbox) | 2026-06-21 |
 | 2. Multi-Camera Scale & Ensemble Accuracy | 0/2 | Not started | - |
 | 3. Operations & Web Console | 0/3 | Not started | - |

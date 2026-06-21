@@ -5,8 +5,8 @@ progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 9
-  completed_plans: 0
-  percent: 0
+  completed_plans: 4
+  percent: 44
 ---
 
 # Project State
@@ -21,11 +21,11 @@ See: .planning/PROJECT.md (updated 2026-06-21)
 ## Current Position
 
 Phase: 1 of 3 (Single-Camera Access Loop)
-Plan: 0 of 4 in current phase
-Status: Ready to execute
-Last activity: 2026-06-21 — Phase 1 planned (SKELETON + 4 plans across 3 waves; 18/18 reqs covered)
+Plan: 4 of 4 in current phase
+Status: Executed (⚠ unverified in sandbox — no pip/Docker/models; needs real-env test run)
+Last activity: 2026-06-21 — Phase 1 executed inline (all 4 plans committed; syntax + pure-Python tests pass)
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [████░░░░░░] 44%
 
 ## Performance Metrics
 
@@ -63,8 +63,9 @@ None yet.
 
 ### Blockers/Concerns
 
-- Research subagents were sandbox-blocked (no web verification); all library versions in `.planning/research/STACK.md` are UNVERIFIED — pin against live PyPI during Phase 1.
-- Verify exact Russian/GOST plate grammar + Cyrillic/Latin homoglyph set during Phase 1 normalization work.
+- **Phase 1 code written but UNVERIFIED.** Executed inline (subagents blocked from Write). Sandbox has no pip/Docker/ONNX models, so only syntax (`py_compile`, full tree) + pure-Python tests (normalize 5/5, debounce 4/4, SSRF allowlist 4/4) ran. Before trusting Phase 1: in a real env install deps, run the full pytest suite (`test_api`, `test_persistence`, `test_recognition` w/ models, `test_e2e_access_loop`), and `docker compose build`. Add ONNX detector+OCR models + plate fixtures.
+- Research subagents were sandbox-blocked (no web verification); all library versions in `.planning/research/STACK.md` are UNVERIFIED — pin against live PyPI during Phase 1 (01-01 Task 1).
+- Verify exact Russian/GOST plate grammar + Cyrillic/Latin homoglyph set during Phase 1 normalization work (01-03).
 
 ## Deferred Items
 
