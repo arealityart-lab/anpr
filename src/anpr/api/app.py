@@ -2,18 +2,55 @@
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from ..config import get_settings
-from ..persistence import init_engine
+from ..persistence import FrameStore, init_engine, session_scope
+from ..retention.cleanup import purge_expired
+from ..output.log_uploader import make_http_post_fn, upload_pending
+from ..scheduler import PeriodicScheduler
 from .routes import router
 
 
-def create_app(*, create_all: bool = True) -> FastAPI:
+def _build_scheduler() -> PeriodicScheduler:
+    """Register the upload job BEFORE the retention job so uploads run first
+    (upload-before-purge invariant)."""
+    sched = PeriodicScheduler()
+    settings = get_settings()
+
+    def _upload_job() -> None:
+        s = get_settings()
+        if not s.log_upload_url:
+            return
+        with session_scope() as session:
+            upload_pending(session, make_http_post_fn(s.log_upload_url), s.log_upload_batch_size)
+
+    def _retention_job() -> None:
+        s = get_settings()
+        with session_scope() as session:
+            purge_expired(session, FrameStore(s.frame_dir), s.retention_days)
+
+    sched.register("log-upload", _upload_job, settings.log_upload_interval_seconds)
+    sched.register("retention", _retention_job, settings.retention_check_interval_seconds)
+    return sched
+
+
+def create_app(*, create_all: bool = True, run_scheduler: bool = True) -> FastAPI:
     settings = get_settings()
     init_engine(settings.database_url, create_all=create_all)
 
-    app = FastAPI(title="ANPR Server", version="0.1.0")
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        sched = _build_scheduler().start() if run_scheduler else None
+        try:
+            yield
+        finally:
+            if sched is not None:
+                sched.stop()
+
+    app = FastAPI(title="ANPR Server", version="0.1.0", lifespan=lifespan)
 
     @app.get("/health")
     def health() -> dict[str, str]:

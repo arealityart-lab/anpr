@@ -114,8 +114,12 @@ class Settings(BaseSettings):
     # --- Exposure (Phase 2 / INGEST-04) ---
     exposure: ExposureConfig = Field(default_factory=ExposureConfig)
 
-    # --- Retention ---
+    # --- Retention & external log upload (Phase 3 / EVENT-03, INTEG-01) ---
     retention_days: int = 30
+    retention_check_interval_seconds: int = 3600  # how often the purge job runs
+    log_upload_url: Optional[str] = None          # external log server; None disables upload
+    log_upload_interval_seconds: int = 300        # how often the upload job runs
+    log_upload_batch_size: int = 200
 
     # --- Cameras / controllers ---
     cameras: list[CameraConfig] = Field(default_factory=list)
