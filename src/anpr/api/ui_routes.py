@@ -40,7 +40,7 @@ def index() -> RedirectResponse:
 @ui_router.get("/ui/cameras", response_class=HTMLResponse)
 def cameras_page(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(
-        "cameras.html", {"request": request, "cameras": _store().list_cameras()}
+        request, "cameras.html", {"cameras": _store().list_cameras()}
     )
 
 
@@ -67,7 +67,7 @@ def delete_camera(camera_id: str) -> RedirectResponse:
 @ui_router.get("/ui/controllers", response_class=HTMLResponse)
 def controllers_page(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(
-        "controllers.html", {"request": request, "controllers": _store().list_controllers()}
+        request, "controllers.html", {"controllers": _store().list_controllers()}
     )
 
 
@@ -90,7 +90,7 @@ def settings_page(request: Request) -> HTMLResponse:
     from .auth import effective_token
 
     return templates.TemplateResponse(
-        "settings.html", {"request": request, "token": effective_token()}
+        request, "settings.html", {"token": effective_token()}
     )
 
 
@@ -118,7 +118,7 @@ def events_page(
             for e in events
         ]
     return templates.TemplateResponse(
-        "events.html", {"request": request, "events": rows, "camera": camera, "decision": decision}
+        request, "events.html", {"events": rows, "camera": camera, "decision": decision}
     )
 
 
@@ -147,7 +147,7 @@ def roi_page(request: Request, camera: str) -> HTMLResponse:
     if camera not in cams:
         raise HTTPException(status_code=404, detail="Unknown camera")
     return templates.TemplateResponse(
-        "roi.html", {"request": request, "camera": camera, "roi": cams[camera].get("roi", [])}
+        request, "roi.html", {"camera": camera, "roi": cams[camera].get("roi", [])}
     )
 
 
