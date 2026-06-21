@@ -5,8 +5,8 @@ progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 10
-  completed_plans: 4
-  percent: 40
+  completed_plans: 7
+  percent: 70
 ---
 
 # Project State
@@ -16,16 +16,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-21)
 
 **Core value:** Accurately recognize Russian license plates from live camera streams on commodity CPU hardware and reliably grant/deny access in real time.
-**Current focus:** Phase 2 — Multi-Camera Scale & Ensemble Accuracy (planned)
+**Current focus:** Phase 3 — Operations & Web Console (next to plan)
 
 ## Current Position
 
 Phase: 2 of 3 (Multi-Camera Scale & Ensemble Accuracy)
-Plan: 0 of 3 in current phase
-Status: Planned — ready to execute (⚠ Phase 1 still unverified in sandbox; verify in a real env)
-Last activity: 2026-06-21 — Phase 2 planned (3 plans, 2 waves; INGEST-01/04 + RECOG-02/03 covered)
+Plan: 3 of 3 in current phase
+Status: Executed (⚠ unverified in sandbox — no pip/Docker/models; needs real-env test run)
+Last activity: 2026-06-21 — Phase 2 executed inline (3 plans committed; syntax + pure-Python tests pass)
 
-Progress: [████░░░░░░] 40%
+Progress: [███████░░░] 70%
 
 ## Performance Metrics
 
